@@ -5,6 +5,8 @@ Mapa e guia dos restaurantes de São Paulo comentados no
 subreddit, extraem as opiniões com um modelo de linguagem, localizam cada endereço
 e geram os dados de um site estático.
 
+**Site: [guia.comiemsp.com.br](https://guia.comiemsp.com.br)**
+
 **Este repositório traz só o código.** Os lugares em `site comiemsp/data/` são fictícios e
 servem para abrir o site logo depois de clonar. Os dados reais não estão aqui, porque
 reúnem trechos do Reddit e endereços do Google.
@@ -26,7 +28,7 @@ A etapa 1 era a coleta pela API do Reddit. Ela foi substituída pelo dump.
 
 ```text
 comi_em_sp/
-├── README.md, requirements.txt
+├── README.md, LICENSE, requirements.txt
 ├── site comiemsp/                  código e site
 │   ├── 0_importa_dump.py           etapa 0
 │   ├── 0_baixa_pullpush.py         opcional: completa o dump pela API do PullPush
@@ -269,3 +271,12 @@ python -m unittest discover testes
   post original. Confira os termos do Reddit antes de publicar.
 - **Bairros:** `bairros.json` contém dados © colaboradores do OpenStreetMap, sob a
   licença [ODbL](https://opendatacommons.org/licenses/odbl/).
+
+## Contato
+
+Sugestões, correções e pedidos de remoção:
+[contato@comiemsp.com.br](mailto:contato@comiemsp.com.br).
+
+## Licença
+
+O código está sob a licença [MIT](LICENSE). Ela não cobre `bairros.json`, que segue a ODbL.
