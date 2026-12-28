@@ -428,9 +428,11 @@ function linha(r) {
     ${placar(r)}</div>`;
 }
 const rua = u => (u.endereco || "").split(" - ")[0];
-const noGoogle = u => u.place_id
-  ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(u.place_id)}`
-  : `https://www.google.com/maps/search/?api=1&query=${u.lat},${u.lon}`;
+// Formato oficial (Maps URLs). O antigo place/?q=place_id: não abre o lugar no app do iPhone.
+// O texto é obrigatório e vale quando o app não acha o place_id.
+const noGoogle = (r, u) => "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent(u.endereco ? `${r.nome}, ${u.endereco}` : `${u.lat},${u.lon}`) +
+  (u.place_id ? `&query_place_id=${encodeURIComponent(u.place_id)}` : "");
 const comoChegar = u => `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lon}` +
   (u.place_id ? `&destination_place_id=${encodeURIComponent(u.place_id)}` : "");
 
@@ -682,7 +684,7 @@ function blocoEnderecos(r) {
   const cabem = todasUnidades || n <= 4 ? r._pontos : r._pontos.slice(0, 3);
   const itens = cabem.map(u => {
     const local = [rua(u), u.status === "provavel" ? "endereço provável" : ""].filter(Boolean).join(" · ");
-    return `<li><a href="${esc(noGoogle(u))}" target="_blank" rel="noopener"><b>${esc(u.bairro || "Ver no Google Maps")}</b>` +
+    return `<li><a href="${esc(noGoogle(r, u))}" target="_blank" rel="noopener"><b>${esc(u.bairro || "Ver no Google Maps")}</b>` +
       `<small>${esc(local)}</small>${n > 1 && u.n_mencoes ? `<span>${plural(u.n_mencoes, "menção", "menções")}</span>` : ""}</a></li>`;
   }).join("");
   const sobra = n > 1 && r.mencoes_sem_unidade
