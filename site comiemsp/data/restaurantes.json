@@ -1,0 +1,629 @@
+[
+ {
+  "nome": "Cantina Exemplo",
+  "slug": "cantina exemplo",
+  "id": "cantina-exemplo",
+  "bairro": "Bela Vista",
+  "bairros": [
+   "Bela Vista"
+  ],
+  "cozinha": "italiana",
+  "faixa_preco": "medio",
+  "lat": -23.559,
+  "lon": -46.645,
+  "endereco": "R. Exemplo, 10 - Bela Vista",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 10 - Bela Vista",
+    "lat": -23.559,
+    "lon": -46.645,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 8,
+    "positivas": 6,
+    "negativas": 1,
+    "mistas": 1
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 8,
+  "positivas": 6,
+  "negativas": 1,
+  "mistas": 1,
+  "score": 0.62,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 4
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 4
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: bom, mas demorou.",
+    "sentimento": "misto",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Boteco Fictício",
+  "slug": "boteco ficticio",
+  "id": "boteco-ficticio",
+  "bairro": "Pinheiros",
+  "bairros": [
+   "Pinheiros"
+  ],
+  "cozinha": "bar",
+  "faixa_preco": "barato",
+  "lat": -23.564,
+  "lon": -46.685,
+  "endereco": "R. Exemplo, 20 - Pinheiros",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 20 - Pinheiros",
+    "lat": -23.564,
+    "lon": -46.685,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 6,
+    "positivas": 3,
+    "negativas": 1,
+    "mistas": 2
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 6,
+  "positivas": 3,
+  "negativas": 1,
+  "mistas": 2,
+  "score": 0.33,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 3
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 3
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: bom, mas demorou.",
+    "sentimento": "misto",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: bom, mas demorou.",
+    "sentimento": "misto",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Churrasco Imaginário",
+  "slug": "churrasco imaginario",
+  "id": "churrasco-imaginario",
+  "bairro": "Moema",
+  "bairros": [
+   "Moema"
+  ],
+  "cozinha": "churrascaria",
+  "faixa_preco": "caro",
+  "lat": -23.601,
+  "lon": -46.664,
+  "endereco": "R. Exemplo, 50 - Moema",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 50 - Moema",
+    "lat": -23.601,
+    "lon": -46.664,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 5,
+    "positivas": 1,
+    "negativas": 4,
+    "mistas": 0
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 5,
+  "positivas": 1,
+  "negativas": 4,
+  "mistas": 0,
+  "score": -0.6,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 3
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 2
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Lámen de Mentira",
+  "slug": "lamen de mentira",
+  "id": "lamen-de-mentira",
+  "bairro": "Liberdade",
+  "bairros": [
+   "Liberdade"
+  ],
+  "cozinha": "japonesa",
+  "faixa_preco": "medio",
+  "lat": -23.5575,
+  "lon": -46.635,
+  "endereco": "R. Exemplo, 30 - Liberdade",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 30 - Liberdade",
+    "lat": -23.5575,
+    "lon": -46.635,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 5,
+    "positivas": 5,
+    "negativas": 0,
+    "mistas": 0
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 5,
+  "positivas": 5,
+  "negativas": 0,
+  "mistas": 0,
+  "score": 1.0,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 3
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 2
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Pizza Hipotética",
+  "slug": "pizza hipotetica",
+  "id": "pizza-hipotetica",
+  "bairro": "Mooca",
+  "bairros": [
+   "Mooca"
+  ],
+  "cozinha": "pizzaria",
+  "faixa_preco": "medio",
+  "lat": -23.556,
+  "lon": -46.599,
+  "endereco": "R. Exemplo, 60 - Mooca",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 60 - Mooca",
+    "lat": -23.556,
+    "lon": -46.599,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 5,
+    "positivas": 4,
+    "negativas": 0,
+    "mistas": 1
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 5,
+  "positivas": 4,
+  "negativas": 0,
+  "mistas": 1,
+  "score": 0.8,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 3
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 2
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: bom, mas demorou.",
+    "sentimento": "misto",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Café Faz de Conta",
+  "slug": "cafe faz de conta",
+  "id": "cafe-faz-de-conta",
+  "bairro": "Vila Madalena",
+  "bairros": [
+   "Vila Madalena"
+  ],
+  "cozinha": "cafeteria",
+  "faixa_preco": "caro",
+  "lat": -23.553,
+  "lon": -46.69,
+  "endereco": "R. Exemplo, 70 - Vila Madalena",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 70 - Vila Madalena",
+    "lat": -23.553,
+    "lon": -46.69,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 4,
+    "positivas": 1,
+    "negativas": 1,
+    "mistas": 2
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 4,
+  "positivas": 1,
+  "negativas": 1,
+  "mistas": 2,
+  "score": 0.0,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 2
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 2
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: bom, mas demorou.",
+    "sentimento": "misto",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: bom, mas demorou.",
+    "sentimento": "misto",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Padaria Inventada",
+  "slug": "padaria inventada",
+  "id": "padaria-inventada",
+  "bairro": "Santa Cecília",
+  "bairros": [
+   "Santa Cecília"
+  ],
+  "cozinha": "padaria",
+  "faixa_preco": "barato",
+  "lat": -23.5385,
+  "lon": -46.653,
+  "endereco": "R. Exemplo, 40 - Santa Cecília",
+  "place_id": null,
+  "primary_type": null,
+  "fonte": "manual",
+  "status": "confirmado",
+  "unidades": [
+   {
+    "bairro": null,
+    "endereco": "R. Exemplo, 40 - Santa Cecília",
+    "lat": -23.5385,
+    "lon": -46.653,
+    "place_id": null,
+    "primary_type": null,
+    "fonte": "manual",
+    "status": "confirmado",
+    "n_mencoes": 3,
+    "positivas": 2,
+    "negativas": 1,
+    "mistas": 0
+   }
+  ],
+  "mencoes_sem_unidade": 0,
+  "n_mencoes": 3,
+  "positivas": 2,
+  "negativas": 1,
+  "mistas": 0,
+  "score": 0.33,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 2
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 1
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: não voltaria.",
+    "sentimento": "negativo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ },
+ {
+  "nome": "Taqueria Sem Endereço",
+  "slug": "taqueria sem endereco",
+  "id": "taqueria-sem-endereco",
+  "bairro": null,
+  "bairros": [],
+  "cozinha": "mexicana",
+  "faixa_preco": "barato",
+  "lat": null,
+  "lon": null,
+  "endereco": null,
+  "place_id": null,
+  "primary_type": null,
+  "fonte": null,
+  "status": null,
+  "unidades": [],
+  "mencoes_sem_unidade": 2,
+  "n_mencoes": 2,
+  "positivas": 2,
+  "negativas": 0,
+  "mistas": 0,
+  "score": 1.0,
+  "pratos": [
+   {
+    "nome": "prato da casa",
+    "vezes": 1
+   },
+   {
+    "nome": "sobremesa",
+    "vezes": 1
+   }
+  ],
+  "citacoes": [
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   },
+   {
+    "texto": "Comentário fictício: gostei muito.",
+    "sentimento": "positivo",
+    "url": "https://www.reddit.com/r/ComiEmSP/",
+    "post": "Post fictício"
+   }
+  ]
+ }
+]

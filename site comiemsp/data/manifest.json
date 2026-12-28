@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-28T23:45:53.091668+00:00",
+ "input": "private-data/mencoes.jsonl",
+ "input_sha256": "23c206582dbb35b8ba91b6ac51808003d92f99d2c840af9e02e6249cc8d6c99c",
+ "mentions_in": 38,
+ "restaurants_out": 8,
+ "with_coordinates": 7,
+ "units": 7,
+ "geocoder": "offline",
+ "model": null,
+ "notes": "Generated from private intermediate data; validate before publication."
+}

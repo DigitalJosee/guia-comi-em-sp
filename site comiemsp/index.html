@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guia Comi em SP — o que o r/ComiEmSP comentou</title>
+<meta name="description" content="Mapa dos restaurantes de São Paulo comentados no r/ComiEmSP, com pratos citados, bairros e as falas na fonte.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0,1;1,9..144,400..700,0,1&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Archivo+Narrow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+
+<div class="folha" id="folha" data-tela="mapa">
+
+  <div class="mapa-faixa" id="mapaFaixa">
+    <div id="mapa"></div>
+    <div class="mapa-acoes">
+      <button class="mapa-btn zoom" id="aproximar" type="button" aria-label="Aproximar o mapa">+</button>
+      <button class="mapa-btn zoom" id="afastar" type="button" aria-label="Afastar o mapa">−</button>
+      <button class="mapa-btn" id="ondeEstou" type="button" aria-busy="false" aria-label="Centralizar onde eu estou"><span class="aro" aria-hidden="true"></span></button>
+    </div>
+    <p class="legenda-mapa"><span><i style="background:var(--azul)"></i>Elogiado</span><span><i style="background:var(--neutro)"></i>Dividido</span><span><i style="background:var(--rosa)"></i>Criticado</span></p>
+  </div>
+
+  <main class="painel" id="painel">
+    <header class="cabeca">
+      <h1>Guia Comi <em>em SP</em></h1>
+      <p><span id="statLugares">—</span> lugares e <span id="statFalas">—</span> menções no r/ComiEmSP</p>
+    </header>
+
+    <div class="topo">
+      <div class="busca-linha">
+        <input type="search" id="busca" placeholder="Buscar lugar, prato ou bairro" autocomplete="off" enterkeyhint="search" aria-label="Buscar lugar, prato ou bairro">
+        <button id="abreFiltros" type="button">Filtros</button>
+      </div>
+      <div class="chips atalhos" id="atalhos" role="group" aria-label="Atalhos de filtro"></div>
+    </div>
+
+    <div class="placa" id="placa">
+      <span id="contagem">Carregando…</span>
+      <label>Ordem: <select id="fOrdem">
+        <option value="mencoes">mais comentados</option>
+        <option value="score">mais elogiados</option>
+        <option value="piores">mais criticados</option>
+        <option value="perto">mais perto</option>
+        <option value="nome">nome</option>
+      </select></label>
+    </div>
+
+    <div id="lista"></div>
+  </main>
+
+  <section class="rodape" id="rodape" aria-label="Resumo do mapa">
+    <div class="resumo" id="resumo">
+      <p class="marca">Guia Comi <em>em SP</em></p>
+      <span id="aqui"></span>
+    </div>
+    <div class="cartao" id="cartao" hidden></div>
+  </section>
+
+  <nav class="navegacao" id="navegacao" aria-label="Ver como">
+    <button type="button" data-tela="mapa" aria-pressed="true">Mapa</button>
+    <button type="button" data-tela="lista" aria-pressed="false">Lista</button>
+  </nav>
+
+  <section class="gaveta" id="ficha" aria-labelledby="fichaNome" hidden>
+    <div class="gaveta-topo">
+      <button class="link" id="fichaFecha" type="button">Fechar</button>
+      <button class="link" id="compartilha" type="button">Compartilhar</button>
+    </div>
+    <div class="gaveta-corpo" id="fichaCorpo"></div>
+    <div class="gaveta-pe" id="fichaPe"></div>
+  </section>
+
+  <section class="gaveta" id="filtros" aria-labelledby="filtrosNome" hidden>
+    <div class="gaveta-topo">
+      <h2 id="filtrosNome" tabindex="-1">Filtros</h2>
+      <button class="link" id="filtrosFecha" type="button">Fechar</button>
+    </div>
+    <div class="gaveta-corpo" id="filtrosCorpo">
+      <section class="grupo" data-campo="bairro">
+        <div class="grupo-topo"><h3>Bairro</h3><button class="link" type="button" data-procura aria-expanded="false">Buscar outro bairro</button></div>
+        <input class="procura" type="search" placeholder="Nome do bairro" aria-label="Buscar bairro" autocomplete="off" hidden>
+        <div class="chips" role="group" aria-label="Bairro"></div>
+      </section>
+      <section class="grupo" data-campo="cozinha">
+        <div class="grupo-topo"><h3>Cozinha</h3><button class="link" type="button" data-procura aria-expanded="false">Buscar outra cozinha</button></div>
+        <input class="procura" type="search" placeholder="Tipo de cozinha" aria-label="Buscar cozinha" autocomplete="off" hidden>
+        <div class="chips" role="group" aria-label="Cozinha"></div>
+      </section>
+      <section class="grupo" data-campo="preco"><h3>Preço</h3><div class="chips" role="group" aria-label="Preço"></div></section>
+      <section class="grupo" data-campo="opiniao"><h3>Opinião</h3><div class="chips" role="group" aria-label="Opinião"></div></section>
+      <section class="grupo" data-campo="onde"><h3>Onde procurar</h3><div class="chips" role="group" aria-label="Onde procurar"></div><p class="nota-campo" id="ondeNota"></p></section>
+      <section class="grupo" data-campo="ordem"><h3>Ordem</h3><div class="chips" role="group" aria-label="Ordem"></div></section>
+    </div>
+    <div class="gaveta-pe">
+      <button class="botao vazado" id="filtrosLimpa" type="button">Limpar</button>
+      <button class="botao" id="filtrosAplica" type="button">Ver lugares</button>
+    </div>
+  </section>
+</div>
+
+<p id="aviso" role="status" aria-live="polite"></p>
+
+<div id="falha"><div>
+  <strong>Os dados não carregaram.</strong>
+  <p>Abrir o <code>index.html</code> com duplo clique não funciona: o navegador
+  bloqueia a leitura de <code>data/restaurantes.json</code> em <code>file://</code>.</p>
+  <p>Rode um servidor na pasta do projeto:</p>
+  <p><code>python -m http.server 8000</code></p>
+  <p>Depois abra <code>http://localhost:8000</code>.</p>
+</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

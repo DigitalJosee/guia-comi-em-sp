@@ -1,0 +1,356 @@
+/* Guia Comi em SP — guia de bairro em risografia de duas tintas.
+   Tinta 1: azul federal (elogio). Tinta 2: rosa riso (crítica).
+   Celular: mapa ou lista em tela cheia. Computador (900px+): lista ao lado do mapa. */
+
+:root{
+  color-scheme:light dark;
+
+  --papel:#eceae3;
+  --papel-2:#e3e0d6;
+  --folha:#f7f6f2;
+  --tinta:#1a1c22;
+  --tinta-2:#4e535f;
+  --tinta-3:#656a75;       /* 4.5:1 sobre papel */
+  --regua:#c9c6bb;
+  --regua-forte:#898577;   /* 3:1 sobre papel: bordas de controle */
+  --azul:#1f3f9c;
+  --rosa:#c82160;          /* 4.5:1 sobre papel */
+  --neutro:#646875;
+
+  --display:Fraunces,Georgia,"Times New Roman",serif;
+  --corpo:Newsreader,Georgia,serif;
+  --util:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;
+
+  --margem:16px;
+  --painel:420px;
+  --nav:calc(54px + env(safe-area-inset-bottom));
+  --rodape:0px;            /* altura do que cobre o pé do mapa; o script mede */
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --papel:#14161b; --papel-2:#1b1e25; --folha:#1f232b;
+    --tinta:#eeeae0; --tinta-2:#a8adba; --tinta-3:#8a8f99;
+    --regua:#2f333c; --regua-forte:#5e6470;
+    --azul:#7f9dff; --rosa:#ff7fae; --neutro:#9297a6;
+  }
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0}
+body{
+  background:var(--papel);color:var(--tinta);
+  font:16px/23px var(--corpo);overflow:hidden;overscroll-behavior:none;
+}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+
+/* ─── peças ─────────────────────────────────────────────── */
+.link{
+  font:600 15px/20px var(--util);color:var(--azul);text-decoration:none;
+  min-height:44px;display:inline-flex;align-items:center;
+}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  flex:none;min-height:44px;padding:0 14px;background:var(--folha);
+  border:1px solid var(--regua-forte);font:500 14px/18px var(--util);white-space:nowrap;
+}
+.chip:hover{border-color:var(--tinta)}
+.chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.botao{
+  min-height:48px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--azul);border:1px solid var(--azul);color:var(--folha);
+  font:600 15px/20px var(--util);text-decoration:none;text-align:center;
+}
+.botao:hover{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.botao.vazado{background:var(--folha);color:var(--azul)}
+.botao.vazado:hover{color:var(--tinta)}
+.placar{display:flex;height:5px;background:var(--papel-2)}
+.placar i{display:block}
+.placar .p{background:var(--azul)}
+.placar .m{background:var(--neutro)}
+.placar .n{background:var(--rosa)}
+.marca,.cabeca h1{
+  font-family:var(--display);font-weight:600;letter-spacing:-.02em;
+  font-variation-settings:"SOFT" 0,"WONK" 1;
+}
+.marca em,.cabeca h1 em{color:var(--azul)}
+
+/* ─── casca (celular) ───────────────────────────────────── */
+.folha{position:relative;height:100dvh;overflow:hidden}
+.mapa-faixa{position:absolute;inset:0 0 var(--nav);isolation:isolate}
+#mapa{height:100%}
+.leaflet-container{background:var(--papel-2);font-family:var(--util)}
+
+.painel{
+  position:absolute;inset:0 0 var(--nav);z-index:2;
+  display:flex;flex-direction:column;background:var(--papel);
+}
+.cabeca{display:none}
+.topo{flex:none;padding:max(12px,env(safe-area-inset-top)) 0 0}
+.busca-linha{
+  display:flex;height:50px;margin:0 var(--margem);background:var(--folha);
+  border:1px solid var(--tinta);box-shadow:2px 2px 0 var(--regua);
+}
+.busca-linha:focus-within{outline:2px solid var(--azul);outline-offset:2px}
+#busca{
+  flex:1;min-width:0;background:none;border:0;padding:0 14px;outline:0;
+  font:400 16px/22px var(--display);
+}
+#busca::placeholder{color:var(--tinta-3);opacity:1}
+#abreFiltros{
+  flex:none;min-width:84px;padding:0 14px;border-left:1px solid var(--regua);
+  font:600 14px/18px var(--util);color:var(--azul);
+}
+#abreFiltros:hover{background:var(--papel-2)}
+.atalhos{
+  flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  padding:10px var(--margem) 12px;scroll-padding:var(--margem);
+}
+.atalhos::-webkit-scrollbar{display:none}
+
+.placa{
+  flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  min-height:44px;padding:0 var(--margem);border-bottom:1px solid var(--tinta);
+  font:500 14px/18px var(--util);color:var(--tinta-2);
+}
+.placa label{color:var(--azul);font-weight:600;white-space:nowrap}
+.placa select{
+  appearance:none;background:none;border:0;padding:0;min-height:43px;
+  font-weight:600;color:var(--azul);cursor:pointer;field-sizing:content;
+}
+.placa option{color:var(--tinta);background:var(--folha)}
+.placa label:hover{text-decoration:underline;text-underline-offset:3px}
+
+#lista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+/* na tela do mapa, do painel sobra só a busca, por cima do mapa */
+[data-tela=mapa] .painel{background:none;pointer-events:none}
+[data-tela=mapa] .topo{pointer-events:none}
+@media (max-width:899.98px){[data-tela=mapa] :is(.placa,#lista){display:none}}
+[data-tela=mapa] .busca-linha,[data-tela=mapa] .chip{pointer-events:auto}
+[data-tela=mapa] .atalhos{pointer-events:auto}
+
+.rodape{
+  position:absolute;left:0;right:0;bottom:var(--nav);z-index:3;
+  background:var(--folha);border-top:1px solid var(--tinta);
+}
+[data-tela=lista] .rodape{display:none}
+.resumo{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  min-height:51px;padding:0 var(--margem);font:500 14px/18px var(--util);color:var(--tinta-2);
+}
+.resumo .marca{font-size:21px;line-height:25px;color:var(--tinta);white-space:nowrap}
+
+.navegacao{
+  position:absolute;inset:auto 0 0;z-index:3;height:var(--nav);
+  padding-bottom:env(safe-area-inset-bottom);
+  display:grid;grid-template-columns:1fr 1fr;background:var(--folha);border-top:1px solid var(--tinta);
+}
+.navegacao button{font:600 15px/20px var(--util);color:var(--tinta-2);border-top:3px solid transparent}
+.navegacao button[aria-pressed=true]{color:var(--azul);border-color:var(--azul)}
+.navegacao button:focus-visible{outline-offset:-4px}
+
+/* ─── sobre o mapa ──────────────────────────────────────── */
+.mapa-acoes{
+  position:absolute;z-index:600;right:var(--margem);bottom:calc(var(--rodape) + 32px);
+  background:var(--folha);border:1px solid var(--tinta);box-shadow:2px 2px 0 var(--regua);
+}
+.mapa-btn{width:46px;height:46px;display:grid;place-items:center;font:600 21px/1 var(--display)}
+.mapa-btn:hover{background:var(--papel-2)}
+.mapa-btn.zoom{display:none}
+.mapa-btn[aria-busy=true]{opacity:.6;cursor:wait}
+.aro{width:18px;height:18px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center}
+.aro:after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.mapa-btn[aria-busy=true] .aro{animation:pulsa .8s ease-in-out infinite alternate}
+@keyframes pulsa{to{transform:scale(.7)}}
+.legenda-mapa{
+  position:absolute;z-index:600;left:var(--margem);bottom:calc(var(--rodape) + 32px);
+  display:flex;gap:12px;padding:8px 12px;background:var(--folha);
+  border:1px solid var(--regua-forte);font:500 14px/18px var(--util);color:var(--tinta-2);
+}
+.legenda-mapa span{display:flex;align-items:center;gap:5px}
+.legenda-mapa i{width:10px;height:10px;border-radius:50%}
+.leaflet-bottom{bottom:var(--rodape)}
+.leaflet-control-attribution{
+  font:500 11px/16px var(--util);background:var(--folha)!important;color:var(--tinta-2)!important;padding:1px 6px!important;
+}
+.leaflet-control-attribution a{color:inherit!important}
+.leaflet-tooltip.rotulo{
+  background:var(--tinta);color:var(--papel);border:0;border-radius:0;box-shadow:none;
+  padding:6px 10px;font:600 14px/18px var(--util);
+}
+.leaflet-tooltip.rotulo:before{display:none}
+.leaflet-tooltip.rotulo{text-align:center}
+.rotulo small{display:block;font:500 13px/16px var(--util);opacity:.8}
+
+/* resumo do lugar tocado no mapa (celular) */
+.cartao{padding:4px var(--margem) 14px;display:grid;gap:12px}
+.cartao-topo{display:flex;justify-content:space-between;align-items:center;font:500 14px/18px var(--util);color:var(--tinta-3)}
+.cartao-topo+.linha{margin-top:-12px}
+.cartao>p{color:var(--tinta-2)}
+.cartao-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.com-cartao .legenda-mapa,.com-cartao[data-tela=mapa] .atalhos{display:none}
+
+/* ─── lugar em uma linha ────────────────────────────────── */
+.linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px}
+.linha h3{
+  font:600 19px/23px var(--display);letter-spacing:-.015em;overflow-wrap:anywhere;
+  font-variation-settings:"SOFT" 0,"WONK" 1;
+}
+.linha .meta,.linha .quantas{font:500 14px/18px var(--util);color:var(--tinta-3)}
+.linha .quantas{text-align:right;white-space:nowrap}
+.valor{font:600 22px/24px var(--display);color:var(--cor);text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.linha .placar{grid-column:1/-1;margin-top:6px}
+
+.verbete{
+  padding:15px var(--margem);border-bottom:1px solid var(--regua);cursor:pointer;
+  content-visibility:auto;contain-intrinsic-size:auto 90px;
+}
+.verbete:focus-visible{outline-offset:-3px}
+.verbete.ativo{background:var(--folha)}
+.verbete.ativo h3{color:var(--azul)}
+@media (hover:hover){.verbete:hover{background:var(--folha)}}
+
+.vazio{padding:26px var(--margem);display:grid;gap:14px;justify-items:start}
+.vazio h2{font:600 21px/25px var(--display)}
+.vazio p{color:var(--tinta-2);max-width:44ch}
+#maisBtn{width:100%;min-height:56px;font:600 15px/20px var(--util);color:var(--azul)}
+#maisBtn:hover{background:var(--folha)}
+
+/* ─── gavetas: ficha e filtros ──────────────────────────── */
+.gaveta{
+  position:absolute;inset:0;z-index:5;background:var(--papel);
+  display:flex;flex-direction:column;
+}
+.gaveta-topo{
+  flex:none;display:flex;justify-content:space-between;align-items:center;
+  padding:max(4px,env(safe-area-inset-top)) var(--margem) 0;min-height:52px;
+}
+.gaveta h2{font:600 30px/34px var(--display);letter-spacing:-.02em;font-variation-settings:"SOFT" 0,"WONK" 1;outline:0;overflow-wrap:anywhere}
+.gaveta-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px var(--margem) 28px;display:grid;gap:26px;align-content:start}
+.gaveta-corpo>*{min-width:0}
+.gaveta-pe{
+  flex:none;display:flex;gap:10px;background:var(--folha);border-top:1px solid var(--tinta);
+  padding:14px var(--margem) calc(14px + env(safe-area-inset-bottom));
+}
+.gaveta-pe .botao:last-child{flex:1}
+.gaveta-pe:empty{display:none}
+
+.ficha-nome{display:grid;gap:5px}
+.ficha-nome p,.miudo{font:500 14px/18px var(--util);color:var(--tinta-3)}
+.ficha-nota{display:grid;gap:10px}
+.ficha-nota .valor{font-size:30px;line-height:34px;text-align:left}
+.ficha-nota>div:first-child{display:flex;align-items:center;gap:12px;color:var(--tinta-2)}
+.ficha-nota .placar{height:8px}
+.contas{display:flex;justify-content:space-between;font:600 14px/18px var(--util)}
+.contas .p,.fala .p{color:var(--azul)}
+.contas .m,.fala .m{color:var(--neutro)}
+.contas .n,.fala .n{color:var(--rosa)}
+.bloco{display:grid;gap:12px}
+.bloco h3{font:600 21px/25px var(--display);letter-spacing:-.015em}
+.bloco>p:not(.miudo){color:var(--tinta-2)}
+.unidades{list-style:none;margin:0;padding:0}
+.unidades a{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;
+  padding:11px 0;border-top:1px solid var(--regua);color:inherit;text-decoration:none;
+}
+.unidades b{font:600 15px/20px var(--util)}
+.unidades a:hover b{color:var(--azul);text-decoration:underline;text-underline-offset:3px}
+.unidades small{grid-column:1;font:500 14px/18px var(--util);color:var(--tinta-3)}
+.unidades span{grid-column:2;grid-row:1/span 2;font:500 14px/18px var(--util);color:var(--tinta-2)}
+.falas{display:grid;gap:20px}
+.fala{margin:0;display:grid;gap:4px}
+.fala b{font:600 14px/18px var(--util)}
+.fala p{font-style:italic;overflow-wrap:anywhere}
+.fala .link{font-size:14px;min-height:44px;justify-self:start}
+
+.grupo{display:grid;gap:10px}
+.grupo h3{font:600 19px/23px var(--display);letter-spacing:-.015em}
+.grupo-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:-6px}
+.grupo-topo .link{font-size:14px}
+#filtrosFecha{min-width:44px;justify-content:flex-end}
+.procura{
+  width:100%;height:48px;padding:0 14px;background:var(--folha);
+  border:1px solid var(--tinta);font:400 16px/22px var(--display);
+}
+.nota-campo{font:500 14px/18px var(--util);color:var(--tinta-3)}
+.nota-campo:empty{display:none}
+
+/* ─── avisos ────────────────────────────────────────────── */
+#aviso{
+  position:fixed;z-index:20;left:50%;top:max(16px,env(safe-area-inset-top));translate:-50% 0;
+  width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;
+  background:var(--tinta);color:var(--papel);font:500 15px/20px var(--util);
+}
+#aviso:empty{display:none}
+/* embaixo, para não cobrir a busca nem o Fechar das gavetas */
+#aviso{top:auto;bottom:calc(var(--rodape,0px) + 96px)}
+@media (min-width:900px){#aviso{left:auto;right:24px;bottom:48px;translate:none}}
+#falha{position:fixed;inset:0;display:none;place-content:center;z-index:9999;background:var(--papel);padding:22px}
+#falha.mostra{display:grid}
+#falha div{max-width:44ch;border:1px solid var(--tinta);background:var(--folha);padding:22px;box-shadow:4px 4px 0 var(--regua)}
+#falha strong{display:block;font:600 21px/25px var(--display);margin-bottom:9px}
+#falha p{margin:0 0 9px;color:var(--tinta-2)}
+#falha code{font:13px ui-monospace,monospace;background:var(--papel-2);padding:2px 5px}
+
+/* ─── computador ────────────────────────────────────────── */
+@media (min-width:900px){
+  .mapa-faixa{inset:0 0 0 var(--painel)}
+  .painel,[data-tela=mapa] .painel{
+    inset:0 auto 0 0;width:var(--painel);background:var(--papel);
+    border-right:1px solid var(--tinta);pointer-events:auto;
+  }
+  .rodape,.navegacao{display:none}
+  .cabeca{display:block;padding:20px var(--margem) 0}
+  .cabeca h1{font-size:30px;line-height:34px}
+  .cabeca p{margin-top:4px;font:500 14px/18px var(--util);color:var(--tinta-2)}
+  .topo{padding-top:14px}
+  .atalhos{flex-wrap:wrap;padding:14px var(--margem) 10px}
+  .com-cartao[data-tela=mapa] .atalhos{display:flex}
+
+  .gaveta{
+    inset:0 auto 0 var(--painel);width:var(--painel);
+    border-right:1px solid var(--tinta);--margem:20px;
+  }
+  #ficha .gaveta-topo{flex-direction:row-reverse}
+  .mapa-acoes{top:var(--margem);bottom:auto}
+  .mapa-btn{width:44px;height:44px}
+  .mapa-btn.zoom{display:grid}
+  .mapa-btn+.mapa-btn{border-top:1px solid var(--regua)}
+  .legenda-mapa,.com-cartao .legenda-mapa{display:flex;bottom:var(--margem)}
+  .com-gaveta .legenda-mapa{left:calc(var(--painel) + var(--margem))}
+}
+/* janela estreita: a gaveta cobre a lista em vez do mapa */
+@media (min-width:900px) and (max-width:1199px){
+  :root{--painel:380px}
+  .gaveta{left:0}
+  .com-gaveta .legenda-mapa{left:var(--margem)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* ─── barra de rolagem ──────────────────────────────────────
+   Só com mouse: no toque vale a do aparelho, que some sozinha. Os 10px saem
+   da margem direita, então o conteúdo não se mexe. */
+@media (hover:hover) and (pointer:fine){
+  #lista,.gaveta-corpo{scrollbar-gutter:stable}
+  #lista :is(.verbete,.vazio),.gaveta-corpo{padding-right:calc(var(--margem) - 10px)}
+  :is(#lista,.gaveta-corpo)::-webkit-scrollbar{width:10px}
+  :is(#lista,.gaveta-corpo)::-webkit-scrollbar-track{background:transparent}
+  :is(#lista,.gaveta-corpo)::-webkit-scrollbar-thumb{
+    background:var(--regua-forte) content-box;border:solid transparent;border-width:2px;min-height:44px;
+  }
+  :is(#lista,.gaveta-corpo)::-webkit-scrollbar-thumb:hover{background-color:var(--tinta-2)}
+  :is(#lista,.gaveta-corpo)::-webkit-scrollbar-button{display:none}
+}
+/* Firefox não tem os seletores acima e usa a versão fina dele */
+@supports not selector(::-webkit-scrollbar){
+  #lista,.gaveta-corpo{scrollbar-width:thin;scrollbar-color:var(--regua-forte) transparent}
+}
