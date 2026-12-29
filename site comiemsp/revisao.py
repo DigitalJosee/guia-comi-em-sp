@@ -5,12 +5,16 @@ Planilhas de revisao manual, na pasta privada. Abra no Excel, preencha a coluna
 revisao_nomes.csv    dois nomes que talvez sejam a mesma casa
 revisao_lugares.csv  enderecos que o script nao teve seguranca de aceitar
 
+correcoes.csv e preenchida por voce: um comentario por linha, com a classificacao
+certa. As correcoes valem em toda execucao e nao mudam o mencoes.jsonl.
+
 O que voce ja decidiu nunca e apagado nem perguntado outra vez.
 """
 
 import csv
 import io
 import os
+import re
 from collections import defaultdict
 from difflib import SequenceMatcher
 
@@ -20,6 +24,10 @@ CAMPOS_NOMES = ["decisao", "manter", "mencoes_manter", "juntar", "mencoes_juntar
                 "motivo", "bairros_manter", "bairros_juntar", "slug_manter", "slug_juntar"]
 CAMPOS_LUGARES = ["decisao", "casa", "mencoes", "bairros_citados", "nome_no_mapa",
                   "endereco", "motivo", "link", "slug", "place_id"]
+
+CAMPOS_CORRECOES = ["sentimento", "restaurante", "citacao", "link"]
+SENTIMENTOS = {"positivo", "negativo", "misto"}
+MIN_TRECHO = 15  # trecho menor que isso so vale se for a citacao inteira
 
 
 def le(caminho):
@@ -67,6 +75,65 @@ def id_nomes(x):
 
 def id_lugares(x):
     return x["slug"].lstrip("'"), x["place_id"].lstrip("'")
+
+
+def cria_correcoes(caminho):
+    if not caminho.exists():
+        caminho.write_text(";".join(CAMPOS_CORRECOES) + "\n", encoding="utf-8-sig")
+
+
+def _post(link):
+    achado = re.search(r"/comments/([a-z0-9]+)", link or "", re.I)
+    return achado.group(1).lower() if achado else None
+
+
+def corrige_sentimentos(grupos, linhas, nomes=None):
+    """Aplica as correcoes nas mencoes ja agrupadas. Devolve (aplicadas, avisos).
+
+    So corrige quando a linha aponta para um unico comentario de uma unica casa:
+    na duvida avisa, em vez de mudar a nota do lugar errado.
+    """
+    aplicadas, avisos = 0, []
+    for n, x in enumerate(linhas, 2):  # a linha 1 e o cabecalho
+        if not any(x.values()):
+            continue
+        certo = normaliza(x.get("sentimento"))
+        casa, trecho = normaliza(x.get("restaurante")), normaliza(x.get("citacao"))
+        link, post = x.get("link"), _post(x.get("link"))
+        if certo not in SENTIMENTOS:
+            avisos.append(f"linha {n}: sentimento deve ser positivo, negativo ou misto")
+            continue
+        if not trecho:
+            avisos.append(f"linha {n}: falta a citacao")
+            continue
+        if link and not post:
+            avisos.append(f"linha {n}: o link nao e de um post do Reddit")
+            continue
+
+        exatas, parciais = defaultdict(list), defaultdict(list)
+        for k, mencoes in grupos.items():
+            if casa and casa != k and casa != normaliza((nomes or {}).get(k)) \
+                    and all(casa != normaliza(m["restaurante"]) for m in mencoes):
+                continue
+            for m in mencoes:
+                dito = normaliza(m.get("citacao"))
+                do_post = _post(m.get("post_url"))
+                if not dito or (post and post != do_post):
+                    continue
+                if dito == trecho:
+                    exatas[(k, do_post, dito)].append(m)
+                elif min(len(dito), len(trecho)) >= MIN_TRECHO and (trecho in dito or dito in trecho):
+                    parciais[(k, do_post, dito)].append(m)
+        achados = exatas or parciais
+        if len(achados) != 1:
+            avisos.append(f"linha {n}: " + (
+                f"serve para {len(achados)} comentarios; preencha restaurante, link e a citacao inteira"
+                if achados else "nao achei esse comentario"))
+            continue
+        for m in next(iter(achados.values())):
+            m["sentimento"] = certo
+        aplicadas += 1
+    return aplicadas, avisos
 
 
 def nomes_parecidos(contagem):

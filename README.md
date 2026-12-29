@@ -198,6 +198,23 @@ O arquivo `consultas_google.json`, na pasta privada, soma as consultas do mês. 
 o script para de consultar e usa só o que já está guardado. Ele não enxerga outros
 projetos da mesma conta de faturamento; para isso, defina uma cota no Google Cloud.
 
+### Comentários classificados errado
+
+Não edite o `restaurantes.json`, porque ele é refeito a cada execução. Preencha
+`correcoes.csv`, na pasta privada, com um comentário por linha:
+
+| Coluna | O que colocar |
+|---|---|
+| `sentimento` | A classificação certa: `positivo`, `negativo` ou `misto` |
+| `restaurante` | O nome que aparece no site |
+| `citacao` | O trecho que aparece no site |
+| `link` | O link do post no Reddit |
+
+Só `sentimento` e `citacao` são obrigatórias, mas as outras evitam confusão entre
+comentários parecidos. Depois rode `python 3_geocode.py --offline`, que refaz as contagens e
+a nota sem consultar o Google, e avisa no fim se não achar algum comentário. A planilha é
+criada na primeira execução.
+
 ### Correções manuais
 
 Edite `geocode_overrides.json`, na pasta privada:

@@ -21,6 +21,7 @@ Arquivos importantes:
     data/restaurantes.json         saída pública consumida pelo site
     $COMIEMSP_DATA_DIR/geocache.json          cache tecnico privado
     $COMIEMSP_DATA_DIR/geocode_overrides.json edições manuais persistentes
+    $COMIEMSP_DATA_DIR/correcoes.csv          comentários com a classificação corrigida
     data/manifest.json              proveniência da saída pública
 
 Cada restaurante e uma casa com uma ou mais unidades (enderecos). As respostas do
@@ -61,6 +62,7 @@ OVERRIDES = DIR / "geocode_overrides.json"
 MANIFESTO = PUBLIC_DIR / "manifest.json"
 REVISAO_NOMES = "revisao_nomes.csv"
 REVISAO_LUGARES = "revisao_lugares.csv"
+CORRECOES = "correcoes.csv"
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 GOOGLE_PLACES = "https://places.googleapis.com/v1/places:searchText"
@@ -744,6 +746,13 @@ def main():
     if juntados:
         print(f"{len(juntados)} nomes juntados pela planilha de revisao.")
 
+    revisao.cria_correcoes(DIR / CORRECOES)
+    corrigidos, avisos_correcoes = revisao.corrige_sentimentos(
+        grupos, revisao.le(DIR / CORRECOES),
+        {k: v.get("nome") for k, v in overrides["places"].items()})
+    if corrigidos:
+        print(f"{corrigidos} comentarios com a classificacao corrigida.")
+
     if fundidos_prefixo:
         print(f"{fundidos_prefixo} grupos fundidos por prefixo generico.")
     if overrides["aliases"]:
@@ -853,6 +862,12 @@ def main():
             "bairros_juntar": ", ".join(por_slug[b]["bairros"][:4]),
             "slug_manter": a, "slug_juntar": b,
         })
+    # No fim, porque a lista de casas acima passa de mil linhas.
+    if avisos_correcoes:
+        print(f"\nATENCAO: {len(avisos_correcoes)} linhas de {CORRECOES} nao foram aplicadas:")
+        for aviso in avisos_correcoes:
+            print(f"  {aviso}")
+
     n_nomes = revisao.escreve(DIR / REVISAO_NOMES, revisao.CAMPOS_NOMES,
                               list(unicas.values()), revisao.id_nomes)
     n_lugares = None

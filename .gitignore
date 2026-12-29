@@ -9,6 +9,7 @@ geocode_review.json
 geocode_overrides.json
 consultas_google.json
 revisao_*.csv
+correcoes.csv
 
 # Variáveis de ambiente e segredos
 .env

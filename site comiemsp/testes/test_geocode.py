@@ -24,6 +24,48 @@ def cand(nome, endereco="R. X, 1 - Centro, São Paulo", **extra):
             "primary_type": None, **extra}
 
 
+class Correcoes(unittest.TestCase):
+    def grupos(self):
+        def m(casa, citacao, post="abc1"):
+            return {"restaurante": casa, "citacao": citacao, "sentimento": "negativo",
+                    "post_url": f"https://www.reddit.com/r/ComiEmSP/comments/{post}/titulo/"}
+        return {"z deli": [m("Z Deli", "O sanduíche é bom demais, voltarei!"), m("Z Deli", "Caro."),
+                           m("Zdeli", "Melhor que o do vizinho, sem dúvida")],
+                "osnir": [m("Osnir", "Melhor que o do vizinho, sem dúvida"), m("Osnir", "Caro.", "abc2")]}
+
+    def corrige(self, **linha):
+        g = self.grupos()
+        n, avisos = revisao.corrige_sentimentos(g, [{"sentimento": "Positivo", **linha}], {"osnir": "Osnir Burger"})
+        return n, len(avisos), [(k, i) for k, v in g.items() for i, m in enumerate(v)
+                                if m["sentimento"] == "positivo"]
+
+    def test_acha_o_comentario(self):
+        certo = (1, 0, [("z deli", 0)])
+        self.assertEqual(self.corrige(citacao="o sanduiche e bom demais voltarei"), certo)
+        self.assertEqual(self.corrige(citacao="sanduíche é bom demais"), certo)
+        self.assertEqual(self.corrige(citacao="Melhor que o do vizinho, sem dúvida", restaurante="Osnir Burger"),
+                         (1, 0, [("osnir", 0)]))
+        self.assertEqual(self.corrige(citacao="Caro.", link="https://reddit.com/r/ComiEmSP/comments/abc2/x/"),
+                         (1, 0, [("osnir", 1)]))
+
+    def test_na_duvida_avisa_e_nao_mexe(self):
+        for linha in [{"citacao": "Melhor que o do vizinho, sem dúvida"}, {"citacao": "Caro."},
+                      {"citacao": "bom"}, {"citacao": ""}, {"citacao": "não existe em lugar nenhum"},
+                      {"citacao": "Caro.", "restaurante": "Outro"}, {"citacao": "Caro.", "link": "reddit.com"},
+                      {"citacao": "O sanduíche é bom demais, voltarei!", "sentimento": "otimo"}]:
+            self.assertEqual(self.corrige(**linha), (0, 1, []), linha)
+
+    def test_planilha_nova_nasce_vazia_e_nao_apaga(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "correcoes.csv"
+            revisao.cria_correcoes(p)
+            self.assertEqual(revisao.le(p), [])
+            with p.open("a", encoding="utf-8") as f:
+                f.write("misto;Osnir;Caro.;\n")
+            revisao.cria_correcoes(p)
+            self.assertEqual(revisao.le(p)[0]["restaurante"], "Osnir")
+
+
 class Nomes(unittest.TestCase):
     def test_mesma_casa(self):
         for a, b in [("Z Deli", "Zdeli"), ("Z Deli", "Z Deli Sandwich Shop"),
