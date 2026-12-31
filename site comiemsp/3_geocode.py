@@ -22,6 +22,7 @@ Arquivos importantes:
     $COMIEMSP_DATA_DIR/geocache.json          cache tecnico privado
     $COMIEMSP_DATA_DIR/geocode_overrides.json edições manuais persistentes
     $COMIEMSP_DATA_DIR/correcoes.csv          comentários com a classificação corrigida
+    $COMIEMSP_DATA_DIR/decisoes.json          o que foi decidido na página de revisão
     data/manifest.json              proveniência da saída pública
 
 Cada restaurante e uma casa com uma ou mais unidades (enderecos). As respostas do
@@ -36,7 +37,6 @@ import os
 import re
 import sys
 import time
-import unicodedata
 from datetime import datetime, timedelta, timezone
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -46,9 +46,12 @@ try:
 except ImportError:
     sys.exit("Falta a dependencia. Rode: pip install requests")
 
+import configuracao
+import decisoes
 import revisao
 from bairros import do_endereco, interpreta, perto
 from casamento import decide_unidades, unidade_da_mencao
+from decisoes import chave
 
 RAIZ = Path(__file__).resolve().parent
 # Menções e cache podem conter texto de terceiros; ficam fora da raiz pública.
@@ -80,7 +83,7 @@ LAT_MIN, LAT_MAX = -23.82, -23.36
 # Confianca minima da mencao para entrar no agregado.
 CONFIANCA_ACEITA = {"alta", "media"}
 
-GOOGLE_API_KEY = os.environ.get("GOOGLE_PLACES_API_KEY")
+GOOGLE_API_KEY = configuracao.chave_api("GOOGLE_PLACES_API_KEY")
 
 PREFIXOS = ("restaurante ", "bar ", "padaria ", "cafe ", "pizzaria ", "boteco ")
 
@@ -105,7 +108,7 @@ limite_consultas = 0
 consultas_feitas = 0
 
 # O Google da 5.000 Text Search Pro gratis por mes; a folga cobre imprevistos.
-LIMITE_MES = 4800
+LIMITE_MES = int(configuracao.valor("GOOGLE_LIMITE_MES"))
 limite_mes = LIMITE_MES
 
 
@@ -135,21 +138,6 @@ def conta_consulta():
         raise PararConsultas(f"trava mensal: {dados[mes]} consultas em {mes}, limite {limite_mes}")
     dados[mes] = dados.get(mes, 0) + 1
     escreve_json_atomico(CONTADOR, dados)
-
-
-def chave(nome):
-    """
-    Normaliza o nome para agrupar variacoes: 'Z Deli!' e 'z  deli' -> 'z deli'.
-
-    NAO remove prefixo generico. Remover fundia lugares distintos:
-    'Bar do Joao' e 'Padaria do Joao' viravam ambos 'do joao'.
-    O prefixo e tratado depois, em fundir_prefixos(), que so junta quando
-    o prefixo e o MESMO ou quando um dos lados nao tem prefixo nenhum.
-    """
-    s = unicodedata.normalize("NFKD", str(nome).lower())
-    s = "".join(c for c in s if not unicodedata.combining(c))
-    s = re.sub(r"[^a-z0-9 ]", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
 
 
 def slug_para_id(slug):
@@ -414,13 +402,9 @@ def limpa_cache(cache):
             if isinstance(v, dict) and "em" in v and datetime.fromisoformat(v["em"]) > limite}
 
 
-def agrega_grupos(overrides):
-    grupos = defaultdict(list)
-    descartadas = 0
-    ignoradas = 0
-    aliases = overrides["aliases"]
-    ignore = overrides["ignore"]
-
+def le_mencoes():
+    """Mencoes que entram no site e quantas ficaram de fora por baixa confianca."""
+    mencoes, descartadas = [], 0
     with ENTRADA.open(encoding="utf-8") as f:
         for linha in f:
             try:
@@ -433,12 +417,22 @@ def agrega_grupos(overrides):
             if confianca and confianca not in CONFIANCA_ACEITA:
                 descartadas += 1
                 continue
+            mencoes.append(m)
+    return mencoes, descartadas
 
-            k = resolve_alias(chave(m["restaurante"]), aliases)
-            if k in ignore:
-                ignoradas += 1
-                continue
-            grupos[k].append(m)
+
+def agrega_grupos(overrides, mencoes=None):
+    descartadas = 0
+    if mencoes is None:
+        mencoes, descartadas = le_mencoes()
+    grupos = defaultdict(list)
+    ignoradas = 0
+    for m in mencoes:
+        k = resolve_alias(chave(m["restaurante"]), overrides["aliases"])
+        if k in overrides["ignore"]:
+            ignoradas += 1
+            continue
+        grupos[k].append(m)
 
     # Mesmas letras, espaco diferente: "Shin Zushi" e "Shinzushi" sao a mesma casa.
     por_letras = defaultdict(list)
@@ -501,6 +495,7 @@ def monta_restaurante(k, mencoes, unidades, override):
     pos = sum(1 for m in mencoes if m.get("sentimento") == "positivo")
     neg = sum(1 for m in mencoes if m.get("sentimento") == "negativo")
     mis = sum(1 for m in mencoes if m.get("sentimento") == "misto")
+    inf = sum(1 for m in mencoes if m.get("sentimento") == "informacao")  # aviso, sem opiniao
 
     pratos = defaultdict(int)
     for m in mencoes:
@@ -536,7 +531,8 @@ def monta_restaurante(k, mencoes, unidades, override):
         "positivas": pos,
         "negativas": neg,
         "mistas": mis,
-        "score": round((pos - neg) / len(mencoes), 2),
+        **({"informativas": inf} if inf else {}),
+        "score": round((pos - neg) / max(len(mencoes) - inf, 1), 2),
         "pratos": [{"nome": p, "vezes": v} for p, v in top_pratos],
         "citacoes": citacoes,
     }
@@ -583,7 +579,8 @@ def busca_unidades(k, nome, mencoes, cache, anteriores, overrides, revisados, ar
     iguais = (anteriores.get(k) or {}).get("enderecos_iguais")
     sem_consulta = (antigas, "reuso" if antigas else "nao_consultado",
                     [{"enderecos_iguais": iguais}] if iguais and not antigas and not args.do_zero else [])
-    if args.offline or (len(mencoes) < args.min_mencoes and not pedido_pelo_nome(k, args)):
+    fora = args.so and k not in args.so
+    if args.offline or fora or (not args.so and len(mencoes) < args.min_mencoes and not pedido_pelo_nome(k, args)):
         return sem_consulta
 
     citados = Counter(x for x in (interpreta(m.get("bairro")) for m in mencoes)
@@ -689,6 +686,89 @@ def leva_revisoes(revisados, destino):
         recusados -= aprovados
 
 
+def agrupa(overrides, revisados, dados, mencoes=None):
+    """Todas as juncoes e decisoes, na ordem em que valem. A pagina de revisao usa a
+    mesma funcao, para mostrar exatamente o que vai para o site."""
+    descartadas = 0
+    if mencoes is None:
+        mencoes, descartadas = le_mencoes()
+    lista = dados["decisoes"]
+    avisos = decisoes.marca(mencoes, lista)
+    grupos, _, ignoradas, fundidos = agrega_grupos(
+        overrides, [m for m in mencoes if "_destino" not in m])
+    juntados = junta_nomes_aprovados(grupos)
+    leva_revisoes(revisados, juntados)
+
+    casa_de = {chave(m["restaurante"]): k for k, v in grupos.items() for m in v}
+    letras = {k.replace(" ", ""): k for k in grupos}
+    proprios = decisoes.separados(lista)
+    foi = {}  # casas juntadas inteiras na pagina de revisao
+
+    def origem(nome):
+        c = chave(nome)
+        if c in grupos or c in foi or c in proprios:
+            return c
+        k = resolve_alias(c, overrides["aliases"])
+        k = juntados.get(k, k)
+        return k if k in grupos or k in foi else casa_de.get(c) or letras.get(c.replace(" ", "")) or c
+
+    def acha(nome):
+        """Slug atual da casa com esse nome, mesmo que ela tenha sido juntada a outra."""
+        k = origem(nome)
+        while k in foi:
+            k = foi[k]
+        return k
+
+    decisoes.coloca(grupos, [m for m in mencoes if "_destino" in m], acha, proprios)
+
+    corrigidos, avisos_correcoes = revisao.corrige_sentimentos(
+        grupos, revisao.le(DIR / CORRECOES),
+        {k: v.get("nome") for k, v in overrides["places"].items()})
+    for m in mencoes:
+        m["_base"] = m.get("sentimento")
+        if "_sentimento" in m:  # decidido na pagina vale mais que na planilha
+            m["sentimento"] = m["_sentimento"]
+
+    nomes, ajustes, avisos_casas = decisoes.junta_casas(grupos, lista, acha, foi)
+    avisos += avisos_casas
+    for k, nome in nomes.items():
+        overrides["places"][k] = {"nome": nome, **overrides["places"].get(k, {})}
+    for de in foi:
+        revisados[acha(de)][0].update(revisados[de][0])
+    # o que foi decidido na casa que saiu ja esta nos enderecos que ela levou
+    decisoes.enderecos([d for d in lista if d["tipo"] == "endereco" and origem(d["slug"]) not in foi], acha, ajustes)
+    for k, (fora, aceitas) in ajustes.items():
+        pids = {u["place_id"] for u in aceitas}
+        revisados[k][0].update(pids)
+        revisados[k][0].difference_update(fora)
+        revisados[k][1].difference_update(pids)
+        revisados[k][1].update(fora)
+    return {"grupos": grupos, "descartadas": descartadas, "ignoradas": ignoradas,
+            "fundidos": fundidos, "juntados": juntados, "corrigidos": corrigidos,
+            "avisos_correcoes": avisos_correcoes, "avisos": avisos, "enderecos": ajustes,
+            "separados": proprios, "acha": acha}
+
+
+def ajusta_unidades(unidades, ajuste):
+    """Tira os enderecos recusados e devolve os aceitos na pagina de revisao."""
+    fora, aceitas = ajuste
+    ficam = [u for u in unidades if u.get("place_id") not in fora]
+    tem = {u.get("place_id") for u in ficam}
+    novas = {u["place_id"]: dict(u) for u in aceitas if u["place_id"] not in tem | fora}
+    return ficam + list(novas.values())
+
+
+def herda_anteriores(grupos, anteriores):
+    """Se a casa trocou de slug, leva junto os enderecos que ela ja tinha."""
+    for k, mencoes in grupos.items():
+        if k not in anteriores:
+            for c in dict.fromkeys(chave(m["restaurante"]) for m in mencoes if "_destino" not in m):
+                if c in anteriores and c not in grupos:
+                    anteriores[k] = anteriores[c]
+                    break
+    return anteriores
+
+
 def main():
     # Nomes em português podem não ser representáveis no code page do terminal
     # Windows; nunca deixe uma linha de log abortar a geração.
@@ -703,6 +783,8 @@ def main():
                     help="nao reaproveita nenhuma localizacao ja publicada")
     ap.add_argument("--slug", action="append", default=[],
                     help="consulta este restaurante mesmo abaixo do minimo. Pode repetir.")
+    ap.add_argument("--so", action="append", default=[],
+                    help="consulta SOMENTE este restaurante; o resto fica como esta. Pode repetir.")
     ap.add_argument("--offline", action="store_true",
                     help="reagrega as mencoes sem fazer novas consultas de geocode")
     ap.add_argument("--min-mencoes", type=int, default=3,
@@ -715,6 +797,7 @@ def main():
     global limite_consultas, limite_mes
     limite_consultas = args.limite
     limite_mes = args.limite_mes
+    args.so = normaliza_lista_chaves(args.so)
     args.parado = False  # vira True se a cota acabar ou a chave for recusada
 
     if not ENTRADA.exists():
@@ -727,7 +810,8 @@ def main():
     else:
         if not GOOGLE_API_KEY:
             sys.exit(
-                "Defina GOOGLE_PLACES_API_KEY no ambiente.\n"
+                "Falta a chave do Google. Salve em Configurações (python revisar.py)\n"
+                "ou defina GOOGLE_PLACES_API_KEY no ambiente.\n"
                 "Chave em console.cloud.google.com, ative 'Places API (New)'.\n"
                 "Ou rode com --nominatim/--offline."
             )
@@ -740,16 +824,19 @@ def main():
 
     overrides = carrega_overrides()
     revisados = carrega_revisados()
-    grupos, descartadas, ignoradas, fundidos_prefixo = agrega_grupos(overrides)
-    juntados = junta_nomes_aprovados(grupos)
-    leva_revisoes(revisados, juntados)
+    revisao.cria_correcoes(DIR / CORRECOES)
+    try:
+        dados = decisoes.carrega(DIR / decisoes.ARQUIVO)
+    except ValueError as e:
+        sys.exit(f"Parei para nao perder a sua revisao: {e}")
+    feito = agrupa(overrides, revisados, dados)
+    grupos, descartadas, ignoradas, juntados = feito["grupos"], feito["descartadas"], feito["ignoradas"], feito["juntados"]
+    fundidos_prefixo, corrigidos, avisos_correcoes = feito["fundidos"], feito["corrigidos"], feito["avisos_correcoes"]
     if juntados:
         print(f"{len(juntados)} nomes juntados pela planilha de revisao.")
 
-    revisao.cria_correcoes(DIR / CORRECOES)
-    corrigidos, avisos_correcoes = revisao.corrige_sentimentos(
-        grupos, revisao.le(DIR / CORRECOES),
-        {k: v.get("nome") for k, v in overrides["places"].items()})
+    if dados["decisoes"]:
+        print(f"{len(dados['decisoes'])} decisoes da pagina de revisao.")
     if corrigidos:
         print(f"{corrigidos} comentarios com a classificacao corrigida.")
 
@@ -767,7 +854,7 @@ def main():
 
     cache = limpa_cache(carrega_cache())
     args.por_id = {c["place_id"]: c for v in cache.values() for c in v["lugares"] if c.get("place_id")}
-    anteriores = carrega_restaurantes_anteriores()
+    anteriores = herda_anteriores(grupos, carrega_restaurantes_anteriores())
     saida = []
     acertos = falhas = 0
     origens = Counter()
@@ -785,6 +872,8 @@ def main():
                 k, escolhe_mais_frequente([m["restaurante"] for m in mencoes]), override)
             unidades, origem, revisar = busca_unidades(
                 k, nome, mencoes, cache, anteriores, overrides, revisados, args)
+            if k in feito["enderecos"]:
+                unidades = ajusta_unidades(unidades, feito["enderecos"][k])
             origens[origem] += 1
 
             livres = []
@@ -852,6 +941,8 @@ def main():
     contagem = {k: len(v) for k, v in grupos.items()}
     sugestoes = [(a, b, "mesmo endereço no mapa") for a, b in dict.fromkeys(mesmo_lugar)]
     sugestoes += [s for s in revisao.nomes_parecidos(contagem) if max(contagem[s[0]], contagem[s[1]]) > 1]
+    # nome separado na pagina nao volta como pergunta
+    sugestoes = [s for s in sugestoes if not {s[0], s[1]} & feito["separados"]]
     por_slug = {r["slug"]: r for r in saida}
     unicas = {}
     for a, b, motivo in sugestoes:
@@ -862,6 +953,10 @@ def main():
             "bairros_juntar": ", ".join(por_slug[b]["bairros"][:4]),
             "slug_manter": a, "slug_juntar": b,
         })
+    if feito["avisos"]:
+        print(f"\nATENCAO: {len(feito['avisos'])} decisoes da pagina de revisao nao foram aplicadas:")
+        for aviso in feito["avisos"]:
+            print(f"  {aviso}")
     # No fim, porque a lista de casas acima passa de mil linhas.
     if avisos_correcoes:
         print(f"\nATENCAO: {len(avisos_correcoes)} linhas de {CORRECOES} nao foram aplicadas:")
@@ -871,6 +966,9 @@ def main():
     n_nomes = revisao.escreve(DIR / REVISAO_NOMES, revisao.CAMPOS_NOMES,
                               list(unicas.values()), revisao.id_nomes)
     n_lugares = None
+    if args.so:  # so estas casas foram consultadas: as pendencias das outras continuam
+        para_revisar += [x for x in revisao.le(DIR / REVISAO_LUGARES)
+                         if not revisao.decisao(x) and x["slug"] not in args.so]
     if not args.offline:
         n_lugares = revisao.escreve(DIR / REVISAO_LUGARES, revisao.CAMPOS_LUGARES,
                                     para_revisar, revisao.id_lugares)

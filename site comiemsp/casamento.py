@@ -9,6 +9,7 @@ Candidato: {"nome", "endereco", "lat", "lon", "tipos": [...], "fechado": bool, .
 import re
 import unicodedata
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 ACEITA = 0.8
 
@@ -44,6 +45,7 @@ TIPOS_COMIDA = {
 }
 
 
+@lru_cache(maxsize=2 ** 17)  # os mesmos nomes e trechos voltam milhares de vezes
 def normaliza(texto):
     s = re.sub(r"[º°ª]", "", str(texto or "").lower())  # "89ºC" e "89°C"
     s = unicodedata.normalize("NFKD", s)

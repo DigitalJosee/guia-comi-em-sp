@@ -26,7 +26,7 @@ CAMPOS_LUGARES = ["decisao", "casa", "mencoes", "bairros_citados", "nome_no_mapa
                   "endereco", "motivo", "link", "slug", "place_id"]
 
 CAMPOS_CORRECOES = ["sentimento", "restaurante", "citacao", "link"]
-SENTIMENTOS = {"positivo", "negativo", "misto"}
+SENTIMENTOS = {"positivo", "negativo", "misto", "informacao"}
 MIN_TRECHO = 15  # trecho menor que isso so vale se for a citacao inteira
 
 
@@ -101,7 +101,7 @@ def corrige_sentimentos(grupos, linhas, nomes=None):
         casa, trecho = normaliza(x.get("restaurante")), normaliza(x.get("citacao"))
         link, post = x.get("link"), _post(x.get("link"))
         if certo not in SENTIMENTOS:
-            avisos.append(f"linha {n}: sentimento deve ser positivo, negativo ou misto")
+            avisos.append(f"linha {n}: sentimento deve ser positivo, negativo, misto ou informacao")
             continue
         if not trecho:
             avisos.append(f"linha {n}: falta a citacao")

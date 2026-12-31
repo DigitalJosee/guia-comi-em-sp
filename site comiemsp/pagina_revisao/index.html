@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisão — Guia Comi em SP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Archivo+Narrow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="revisar.css">
+</head>
+<body>
+<nav class="lista" aria-label="Lugares">
+  <div class="topo">
+    <h1>Revisão</h1>
+    <input id="busca" type="search" placeholder="Buscar lugar" aria-label="Buscar lugar" autocomplete="off">
+    <div class="chips" id="abas" role="group" aria-label="Quais lugares mostrar">
+      <button class="chip" type="button" data-aba="nomes">Nomes juntados</button>
+      <button class="chip" type="button" data-aba="enderecos">Endereços</button>
+      <button class="chip" type="button" data-aba="todos">Todos</button>
+    </div>
+    <p class="miudo" id="progresso"></p>
+  </div>
+  <div class="casas" id="casas"></div>
+</nav>
+<main>
+  <div class="barra">
+    <p class="miudo">Roda só neste computador. Nada vai para o site até você gerar e publicar.</p>
+    <button class="botao vazado" type="button" id="irDecisoes">Decisões</button>
+    <button class="botao vazado" type="button" id="gerar">Gerar dados do site</button>
+    <button class="botao vazado" type="button" id="irConfig">Configurações</button>
+  </div>
+  <div id="tela" tabindex="-1"><p class="vazio">Carregando os lugares…</p></div>
+</main>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<datalist id="lugares"></datalist>
+<script src="revisar.js"></script>
+</body>
+</html>

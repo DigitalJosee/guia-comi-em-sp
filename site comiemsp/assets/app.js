@@ -261,7 +261,7 @@ function resultado(e = estado) {
    trinta. O termo PRIOR puxa amostra pequena para o centro: com 1 menção
    positiva a nota efetiva fica em 1/6, com 30 quase não se move. */
 const PRIOR = 5;
-const notaPonderada = r => ((r.positivas || 0) - (r.negativas || 0)) / ((r.n_mencoes || 1) + PRIOR);
+const notaPonderada = r => ((r.positivas || 0) - (r.negativas || 0)) / ((r.n_mencoes || 1) - (r.informativas || 0) + PRIOR);
 
 const comparadores = {
   mencoes: (a, b) => b.n_mencoes - a.n_mencoes || b._nota - a._nota,
@@ -652,6 +652,7 @@ function abreFicha(r, u) {
 
 const TONS = {
   positivo: ["p", "Elogio", "Elogios"], misto: ["m", "Dividida", "Divididas"], negativo: ["n", "Crítica", "Críticas"],
+  informacao: ["", "Só informação", "Só informação"],  // aparece na ficha, mas não conta na nota
 };
 function pintaFicha() {
   const { r, u } = ficha;
@@ -665,6 +666,7 @@ function pintaFicha() {
       <div class="contas"><span class="p">${plural(r.positivas, "elogio", "elogios")}</span>
         <span class="m">${plural(r.mistas, "dividida", "divididas")}</span>
         <span class="n">${plural(r.negativas, "crítica", "críticas")}</span></div>
+      ${r.informativas ? `<p class="miudo">${r.informativas === 1 ? "1 menção só traz informação e não conta" : `${fmt(r.informativas)} menções só trazem informação e não contam`} na nota.</p>` : ""}
     </div>
     ${blocoEnderecos(r)}
     ${pratos ? `<section class="bloco"><h3>Pratos citados</h3><p>${esc(maiuscula(pratos))}</p></section>` : ""}

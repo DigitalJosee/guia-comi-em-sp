@@ -37,6 +37,11 @@ comi_em_sp/
 │   ├── casamento.py                decide se um resultado do mapa é o restaurante citado
 │   ├── bairros.py, bairros.json    padronizam os bairros e guardam as coordenadas
 │   ├── revisao.py                  lê e escreve as planilhas de revisão
+│   ├── revisar.py, pagina_revisao/ página de revisão, só no seu computador
+│   ├── decisoes.py                 aplica o que foi decidido na página
+│   ├── textos.py                   comentário completo de cada trecho
+│   ├── jev.py                      sugestões de um modelo de decisão
+│   ├── configuracao.py             chaves e configurações
 │   ├── testes/
 │   ├── index.html, assets/         o site
 │   └── data/                       dados que o site lê (aqui, de exemplo)
@@ -66,7 +71,11 @@ Todos os comandos seguintes rodam dentro da pasta do site:
 Set-Location "site comiemsp"
 ```
 
-Defina as chaves no terminal. Elas valem só para aquela janela e não ficam em arquivo:
+Salve as chaves em **Configurações**, na página de revisão (`python revisar.py`, depois da
+etapa 2). Elas ficam no Gerenciador de Credenciais do Windows, nunca em arquivo.
+
+Antes disso, ou se preferir, defina no terminal. Elas valem só para aquela janela e têm
+prioridade sobre as salvas:
 
 ```powershell
 $env:LLM_API_KEY = Read-Host "Chave OpenRouter"
@@ -123,6 +132,31 @@ python -m http.server 8000 --bind 127.0.0.1
 Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia a
 leitura do JSON.
 
+## Revisar pelo navegador
+
+```powershell
+python revisar.py
+```
+
+Abre uma página que só funciona no seu computador e não vai para o site. Nela você:
+
+- corrige a classificação de um comentário, move para outro lugar ou remove;
+- separa um nome que foi juntado ao lugar errado, ou junta dois lugares que são o mesmo;
+- recusa um endereço, ou aprova um que ficou na `revisao_lugares.csv`;
+- busca no Google o endereço dos lugares separados;
+- salva as chaves, os modelos e o limite do Google.
+
+As decisões ficam em `decisoes.json`, na pasta privada, e valem em toda atualização. Para
+levar ao site, clique em **Gerar dados do site** e publique a pasta `data/`.
+
+**Só informação** é a classificação do comentário sem opinião. Ele aparece na ficha, mas
+não entra na nota.
+
+**Sugestões do Jev:** um modelo de decisão que aponta nomes, endereços e classificações
+suspeitos. Só roda quando você clica: em **Analisar com o Jev**, na página de um lugar, ou em
+**Analisar os lugares**, em Configurações, para todos. Usa a chave do OpenRouter e não decide
+nada. As respostas ficam em `sugestoes_jev.json`, para não pagar duas vezes.
+
 ## Atualizar com um dump novo
 
 Troque os dois arquivos do dump na pasta privada, rode `0_importa_dump.py` e escolha:
@@ -170,6 +204,7 @@ parou na próxima vez.
 | `--limite-mes 4000` | Máximo de consultas no mês (padrão: 4.800) |
 | `--min-mencoes 10` | Só consulta lugares com pelo menos 10 menções (padrão: 3) |
 | `--slug "z deli"` | Consulta este lugar mesmo com poucas menções |
+| `--so "z deli"` | Consulta só este lugar e reaproveita o resto |
 | `--offline` | Refaz o JSON sem consultar nada |
 | `--nominatim` | Usa o OpenStreetMap, grátis e menos preciso |
 
@@ -200,12 +235,15 @@ projetos da mesma conta de faturamento; para isso, defina uma cota no Google Clo
 
 ### Comentários classificados errado
 
+O mais fácil é usar a [página de revisão](#revisar-pelo-navegador). A planilha abaixo
+continua valendo; se as duas falarem do mesmo comentário, vale a página.
+
 Não edite o `restaurantes.json`, porque ele é refeito a cada execução. Preencha
 `correcoes.csv`, na pasta privada, com um comentário por linha:
 
 | Coluna | O que colocar |
 |---|---|
-| `sentimento` | A classificação certa: `positivo`, `negativo` ou `misto` |
+| `sentimento` | A classificação certa: `positivo`, `negativo`, `misto` ou `informacao` |
 | `restaurante` | O nome que aparece no site |
 | `citacao` | O trecho que aparece no site |
 | `link` | O link do post no Reddit |
@@ -238,7 +276,8 @@ Edite `geocode_overrides.json`, na pasta privada:
 ## Trocar o modelo de linguagem
 
 O padrão é o `deepseek/deepseek-v4.1-flash-1214` no OpenRouter, servido só pela Baidu.
-Qualquer API no formato da OpenAI funciona:
+Qualquer API no formato da OpenAI funciona. Troque em **Configurações**, na página de
+revisão, ou por variável de ambiente, que tem prioridade:
 
 | Variável | Padrão |
 |---|---|
@@ -263,7 +302,7 @@ São três arquivos sem etapa de build, com Leaflet e MapLibre. O fundo do mapa 
 [OpenFreeMap](https://openfreemap.org), sem chave; se ele falhar, entram os mapas do
 OpenStreetMap.
 
-**A nota** é `(positivas - negativas) / (menções + 5)`. O `+5` evita que um único elogio
+**A nota** é `(positivas - negativas) / (menções + 5)`, sem contar as menções que só trazem informação. O `+5` evita que um único elogio
 valha tanto quanto trinta. No mapa, azul é a partir de +25, rosa é de -25 para baixo e
 cinza é o meio. O peso é a constante `PRIOR`, em `assets/app.js`.
 
@@ -280,7 +319,8 @@ python -m unittest discover testes
 - **Dados privados:** dumps, menções, caches e planilhas ficam fora do Git e da pasta
   servida pelo site. Os scripts não usam o nome dos autores.
 - **O que sai da máquina:** o texto dos posts e comentários vai para o provedor do LLM
-  (OpenRouter e Baidu, no padrão). Os nomes e bairros dos lugares vão para o Google.
+  (OpenRouter e Baidu, no padrão). Os nomes e bairros dos lugares vão para o Google. As
+  sugestões do Jev enviam comentários, posts, nomes e endereços ao OpenRouter.
 - **Endereços do Google:** os termos não permitem mostrar resultados do Places em um mapa
   que não seja do Google, e limitam a 30 dias a guarda das coordenadas. O site usa o
   OpenFreeMap, então quem for publicar precisa trocar o mapa ou a fonte dos endereços.

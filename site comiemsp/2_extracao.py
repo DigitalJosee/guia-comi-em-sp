@@ -56,6 +56,8 @@ try:
 except ImportError:
     sys.exit("Falta a dependencia. Rode: pip install openai")
 
+import configuracao
+
 # Dados brutos/intermediarios ficam fora da raiz servida pelo site.
 # Pode ser sobrescrito para outro disco/local seguro.
 RAIZ = Path(__file__).resolve().parent
@@ -65,11 +67,11 @@ SAIDA = DIR / "mencoes.jsonl"
 PROCESSADOS = DIR / ".processados"
 
 # OpenRouter, servido so pela Baidu, e o padrao. Credenciais nunca ficam no codigo.
-BASE_URL = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
-MODELO = os.environ.get("LLM_MODEL", "deepseek/deepseek-v4.1-flash-1214")
+BASE_URL = configuracao.valor("LLM_BASE_URL")
+MODELO = configuracao.valor("LLM_MODEL")
 # So vale no OpenRouter. Vazio deixa o OpenRouter escolher qualquer provedor.
-PROVEDOR = os.environ.get("LLM_PROVIDER", "baidu").strip()
-API_KEY = os.environ.get("LLM_API_KEY")
+PROVEDOR = configuracao.valor("LLM_PROVIDER")
+API_KEY = configuracao.chave_api("LLM_API_KEY")
 
 MAX_CHARS_POR_PARTE = 12000  # thread maior que isso vira varias chamadas
 MAX_TOKENS_RESPOSTA = 8000
@@ -428,7 +430,7 @@ def main():
 
     if not API_KEY:
         sys.exit(
-            "Defina LLM_API_KEY no ambiente. A chave nao tem valor padrao.\n"
+            "Falta a chave da LLM. Salve em Configuracoes (python revisar.py) ou defina LLM_API_KEY.\n"
             "OpenRouter: https://openrouter.ai/keys"
         )
     if not ENTRADA.exists():
